@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tendangan Khayla</title>
-<meta name="claude:search" content="Kaunter tendangan bayi untuk ibu mengandung, dengan gambar keluarga sebagai latar. Tekan mula, kemudian tekan setiap kali bayi bergerak sehingga 10 gerakan dalam tempoh 9 pagi hingga 6 petang. Rekod harian, laporan untuk doktor, dan mod pemantauan untuk ayah. Juga dikenali sebagai kick counter atau fetal movement tracker.">
+<meta name="claude:search" content="Kaunter tendangan bayi untuk ibu mengandung, dengan gambar keluarga sebagai latar. Tekan mula, kemudian tekan setiap kali bayi bergerak sehingga 10 gerakan dalam tempoh 12 jam dari mula. Rekod harian, laporan untuk doktor, dan mod pemantauan untuk ayah. Juga dikenali sebagai kick counter atau fetal movement tracker.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#f6e4df">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -165,7 +165,7 @@ button.s.big{width:100%;min-height:56px;font-size:18px;border-radius:28px;backgr
         </div>
         <div class="day">
           <div class="daybar" id="daybar"></div>
-          <div class="dayax"><span>9 pagi</span><span>12 tgh</span><span>3 ptg</span><span>6 ptg</span></div>
+          <div class="dayax" id="dayax"></div>
         </div>
         <div class="status" id="status" aria-live="polite"></div>
         <button class="linkbtn" id="unconfirm" hidden>Ada silap? Buka semula rekod hari ini</button>
@@ -206,7 +206,7 @@ button.s.big{width:100%;min-height:56px;font-size:18px;border-radius:28px;backgr
 
       <div class="card">
         <h2>Bila perlu call hospital</h2>
-        <p style="margin:0">Kalau sampai 6 petang belum cukup 10 gerakan, atau rasa Khayla bergerak kurang dari biasa, jangan tunggu esok. Terus hubungi doktor atau wad bersalin. Kecemasan: <b>999</b>.</p>
+        <p style="margin:0">Kalau dalam 12 jam dari mula kira belum cukup 10 gerakan, atau rasa Khayla bergerak kurang dari biasa, jangan tunggu esok. Terus hubungi doktor atau wad bersalin. Kecemasan: <b>999</b>.</p>
       </div>
 
       <div class="card">
@@ -233,7 +233,7 @@ button.s.big{width:100%;min-height:56px;font-size:18px;border-radius:28px;backgr
 
 <script>
 {
-const KEY='khayla.kicks.v1',CFG='khayla.cfg.v1',GOAL=10,H0=9,H1=18;
+const KEY='khayla.kicks.v1',CFG='khayla.cfg.v1',GOAL=10,WIN=12*3600e3;
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -254,7 +254,8 @@ if(SHEET_URL&&cfg.url!==SHEET_URL){cfg.url=SHEET_URL;try{localStorage.setItem(CF
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(days))}catch(e){toast('Tak dapat simpan dalam phone')}};
 const saveCfg=()=>{try{localStorage.setItem(CFG,JSON.stringify(cfg))}catch(e){}};
-const today=()=>days[dkey(Date.now())];
+const dl=d=>d.start+WIN;
+const today=()=>{const now=Date.now(),t=days[dkey(now)];if(t&&t.start)return t;const y=days[dkey(now-864e5)];if(y&&y.start&&!y.confirmed&&now<dl(y))return y;return t};
 const tenth=d=>d&&d.kicks.length>=GOAL?d.kicks[GOAL-1]:null;
 
 const ring=$('ring');
@@ -263,13 +264,13 @@ for(let i=0;i<GOAL;i++){const a=-Math.PI/2+i*2*Math.PI/GOAL;bead+=`<circle data-
 ring.innerHTML=`<circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)" stroke-width="2"/>`+bead;
 
 function statusOf(d,now){
-  if(!d||!d.start){const h=new Date(now).getHours();return h<H0?['','Dr pesan kira dari 9 pagi hingga 6 petang. Tekan "Mula kira" bila dah sedia.']:h<H1?['','Belum mula kira hari ini. Tekan "Mula kira", kemudian tekan setiap kali Khayla bergerak.']:['warn','Hari ini tiada rekod. Kalau rasa Khayla kurang bergerak, hubungi doktor sekarang.']}
+  if(!d||!d.start)return['',`Bila dah sedia, tekan "Mula kira". Lepas tu ada 12 jam untuk capai 10 gerakan (kalau mula sekarang, tamat pukul ${hm(now+WIN)}).`];
   const n=d.kicks.length,t=tenth(d);
-  const end=at(dkey(d.start),H1);
-  if(d.confirmed)return['ok',`Rekod hari ini disahkan pukul ${hm(d.confirmed)}.`,t?`10 gerakan dalam ${mins(t-d.start)} (ke-10 pukul ${hm(t)}). Pukul 12 tengah malam app reset sendiri untuk hari esok. Mula kira semula pukul 9 pagi.`:`Cuma ${n} gerakan. Pastikan dah hubungi doktor atau wad bersalin. App reset sendiri pukul 12 tengah malam.`];
+  const end=dl(d);
+  if(d.confirmed)return['ok',`Rekod hari ini disahkan pukul ${hm(d.confirmed)}.`,t?`10 gerakan dalam ${mins(t-d.start)} (ke-10 pukul ${hm(t)}). Pukul 12 tengah malam app reset sendiri untuk hari esok.`:`Cuma ${n} gerakan. Pastikan dah hubungi doktor atau wad bersalin. App reset sendiri pukul 12 tengah malam.`];
   if(t)return['ok',`Alhamdulillah, cukup 10 gerakan (${mins(t-d.start)}).`,'Semak masa setiap gerakan. Kalau ada yang tertekan, tekan "Batal tekan terakhir". Bila yakin, tekan "Sahkan rekod hari ini".'];
-  if(now>=end)return['warn',`Dah lepas 6 petang, baru ${n} gerakan. Sila hubungi doktor atau wad bersalin sekarang (kecemasan 999).`];
-  return['',`${n} gerakan setakat ini. Lagi ${GOAL-n} sebelum 6 petang (baki ${mins(end-now)}).`];
+  if(now>=end)return['warn',`Dah cukup 12 jam (tamat ${hm(end)}), baru ${n} gerakan. Sila hubungi doktor atau wad bersalin sekarang (kecemasan 999).`];
+  return['',`${n} gerakan setakat ini. Lagi ${GOAL-n} sebelum ${hm(end)} (baki ${mins(end-now)}).`];
 }
 
 function render(){
@@ -278,14 +279,14 @@ function render(){
   const now=Date.now(),d=today(),n=d?d.kicks.length:0,t=tenth(d);
   $('count').textContent=n;
   ring.querySelectorAll('[data-i]').forEach((b,i)=>{const on=i<n;b.setAttribute('fill',on?(t?'var(--leaf)':'var(--rose)'):'var(--card)');b.setAttribute('stroke',on?(t?'var(--leaf)':'var(--rose)'):'var(--line)');b.setAttribute('r',on?10:8)});
-  const cf=!!(d&&d.confirmed),late=now>=at(dkey(now),H1);
+  const cf=!!(d&&d.confirmed),late=!!(d&&d.start&&now>=dl(d));
   const tap=$('tap');tap.classList.toggle('done',!!t||cf);tap.disabled=!!t||cf;
   $('tapLbl').textContent=!d||!d.start?'Mula kira':cf?'Disahkan':t?'Cukup 10':'Khayla gerak';
   $('tapSub').textContent=!d||!d.start?'tekan untuk mula':cf?'jumpa esok':t?'sila semak & sahkan':(GOAL-n)+' lagi';
   $('undo').disabled=!d||!n;$('undo').hidden=cf;
   $('confirmZone').hidden=cf||!n||!(t||late);
   $('confirmBtn').textContent=t?'✓ Sahkan rekod hari ini':`✓ Sahkan dengan ${n} gerakan`;
-  $('confirmHint').textContent=t?'Belum disahkan. Sila sahkan sebelum 12 tengah malam.':'Dah lepas 6 petang. Sahkan rekod, dan hubungi doktor.';
+  $('confirmHint').textContent=t?'Belum disahkan. Sila sahkan sebelum 12 tengah malam.':'Dah cukup 12 jam. Sahkan rekod, dan hubungi doktor.';
   $('delZone').hidden=!(d&&d.start)||cf;$('delN').textContent=n;
   $('unconfirm').hidden=!cf;
   $('wCount').innerHTML=`${n}<small>/10</small>`;
@@ -294,7 +295,8 @@ function render(){
   $('sLast').textContent=n?hm(d.kicks[n-1]):'–';
   $('sEl').textContent=d&&d.start?mins((t||now)-d.start):'0m';
   $('log').innerHTML=n?d.kicks.map((k,i)=>`<span>${i+1} · ${hm(k)}</span>`).join(''):'';
-  const k0=at(dkey(now),H0),k1=at(dkey(now),H1),pos=x=>Math.max(0,Math.min(100,(x-k0)/(k1-k0)*100));
+  const k0=d&&d.start?d.start:now,k1=k0+WIN,pos=x=>Math.max(0,Math.min(100,(x-k0)/(k1-k0)*100));
+  $('dayax').innerHTML=[0,4,8,12].map(h=>`<span>${h===0?(d&&d.start?'Mula ':'Kalau mula ')+hm(k0):h===12?'Tamat '+hm(k1):'+'+h+'j'}</span>`).join('');
   $('daybar').innerHTML=(d&&d.start?`<div class="fill" style="left:${pos(d.start)}%;width:${pos(t||Math.min(now,k1))-pos(d.start)}%"></div>`:'')+(n?d.kicks.map(x=>`<i class="k" style="left:${pos(x)}%"></i>`).join(''):'')+(now>k0&&now<k1?`<div class="now" style="left:${pos(now)}%"></div>`:'');
   const[c,m,m2]=statusOf(d,now);const s=$('status');s.className='status '+c;
   if(m2)s.innerHTML=`<div class="donebox"><div class="ic">✓</div><div><b>${esc(m)}</b><span>${esc(m2)}</span></div></div>`;else s.textContent=m;
@@ -307,7 +309,7 @@ function renderHist(){
   const keys=Object.keys(days).sort().reverse();
   const tk=dkey(Date.now());
   const past=keys.filter(k=>days[k].start);
-  $('hist').innerHTML=past.length?past.slice(0,30).map(k=>{const d=days[k],t=tenth(d),n=d.kicks.length,live=k===tk&&!t&&Date.now()<at(k,H1);
+  $('hist').innerHTML=past.length?past.slice(0,30).map(k=>{const d=days[k],t=tenth(d),n=d.kicks.length,live=!t&&!d.confirmed&&Date.now()<dl(d);
     return`<li><details><summary><span class="d">${esc(dayLbl(k))}${d.confirmed?'<span class="tagc y">Disahkan</span>':live?'':'<span class="tagc n">Belum disahkan</span>'}</span><span class="t">Mula ${hm(d.start)} · ${n} gerakan${t?' · ke-10 pukul '+hm(t):''}</span><span class="m${!t&&!live?' bad':''}">${t?mins(t-d.start):live?'Sedang kira':'Tak cukup 10'}<small>${t?'untuk 10 gerakan':''}</small></span></summary><div class="x">${n?d.kicks.map((x,i)=>(i+1)+': '+hm(x)).join(' · '):'Tiada gerakan direkod'}${d.note?'<br>Nota: '+esc(d.note):''}</div></details></li>`}).join(''):'<div class="empty">Belum ada rekod. Selepas kiraan pertama, setiap hari akan tersenarai di sini dengan masa setiap gerakan, sedia untuk ditunjuk pada Dr.</div>';
   const arr=[];for(let i=13;i>=0;i--){const k=dkey(Date.now()-i*864e5);arr.push([k,days[k]])}
   const vals=arr.map(([k,d])=>d&&tenth(d)?tenth(d)-d.start:null);
@@ -320,7 +322,7 @@ function touch(d){d.updated=Date.now();saveLocal();render();push(d)}
 $('tap').addEventListener('click',()=>{
   if(cfg.role==='D')return;
   const now=Date.now(),k=dkey(now);
-  let d=days[k];
+  let d=today()||days[k];
   if(!d||!d.start){days[k]=d={date:k,start:now,kicks:[],note:d&&d.note||''};toast('Mula kira. Tekan setiap kali Khayla gerak.');touch(d);return}
   if(tenth(d))return;
   d.kicks.push(now);
@@ -350,7 +352,7 @@ function noteUI(){
 }
 $('note').addEventListener('input',()=>{noteMsg=null;noteUI()});
 $('noteSave').addEventListener('click',async()=>{
-  const k=dkey(Date.now());let d=days[k];
+  let k=dkey(Date.now());let d=today();if(d)k=d.date;
   if(!d)days[k]=d={date:k,start:null,kicks:[],note:''};
   d.note=$('note').value.trim();$('note').value=d.note;noteDirty=false;
   noteMsg=['ok','✓ Disimpan dalam phone · '+hm(Date.now())+(cfg.url?' · menghantar ke Google Sheet…':'')];
@@ -408,7 +410,7 @@ $('csv').addEventListener('click',()=>{
   const csv='﻿'+[head,...rows()].map(r=>r.map(q).join(',')).join('\r\n');
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Rekod-tendangan-Khayla-'+dkey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove();toast('Fail dimuat turun')}catch(e){toast('Tak dapat muat turun di sini')}
 });
-const summary=()=>'Rekod tendangan Khayla Alyssa (9 pagi - 6 petang, sasaran 10 gerakan)\n'+rows().slice(-14).map(r=>`${r[0]}: mula ${r[1]}, ${r[2]?'ke-10 pukul '+r[2]+' ('+r[3]+' min)':'tak cukup 10 ('+r[4]+' gerakan)'}${r[7]?' - '+r[7]:''}`).join('\n');
+const summary=()=>'Rekod tendangan Khayla Alyssa (10 gerakan dalam tempoh 12 jam)\n'+rows().slice(-14).map(r=>`${r[0]}: mula ${r[1]}, ${r[2]?'ke-10 pukul '+r[2]+' ('+r[3]+' min)':'tak cukup 10 ('+r[4]+' gerakan)'}${r[7]?' - '+r[7]:''}`).join('\n');
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary());toast('Disalin')}catch(e){toast('Tak dapat salin di sini')}});
 if(navigator.share){$('share').hidden=false;$('share').addEventListener('click',()=>navigator.share({title:'Rekod tendangan Khayla',text:summary()}).catch(()=>{}))}
 

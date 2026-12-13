@@ -1,6 +1,6 @@
 # Tendangan Khayla Alyssa
 
-App kira tendangan baby (9 pagi – 6 petang, sasaran 10 gerakan). Rekod disimpan dalam phone Mommy, backup ke Google Sheet, dan Daddy boleh pantau dari phone sendiri.
+App kira tendangan baby (10 gerakan dalam 12 jam dari masa mula kira). Rekod disimpan dalam phone Mommy, backup ke Google Sheet, dan Daddy boleh pantau dari phone sendiri.
 
 ## 1. Google Sheet (backup + Daddy pantau)
 
