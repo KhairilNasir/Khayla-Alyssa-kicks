@@ -212,6 +212,10 @@ const toast=m=>{const t=document.createElement('div');t.className='toast';t.text
 let days={},cfg={role:'M',url:'',code:''};
 try{days=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(CFG)||'{}'))}catch(e){}
+/* Link setup sekali tekan: …/#mommy=KOD atau …/#daddy=KOD */
+const SHEET_URL='';
+if(!cfg.url&&SHEET_URL)cfg.url=SHEET_URL;
+{const m=location.hash.match(/^#(mommy|daddy)=(.+)$/);if(m){cfg.role=m[1]==='daddy'?'D':'M';cfg.code=decodeURIComponent(m[2]);if(SHEET_URL)cfg.url=SHEET_URL;try{localStorage.setItem(CFG,JSON.stringify(cfg))}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(days))}catch(e){toast('Tak dapat simpan dalam phone')}};
 const saveCfg=()=>{try{localStorage.setItem(CFG,JSON.stringify(cfg))}catch(e){}};

@@ -13,8 +13,9 @@ function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
-    sh = ss.insertSheet(SHEET_NAME);
-    sh.appendRow(HEAD);
+    sh = ss.getSheets()[0];
+    sh.setName(SHEET_NAME);
+    if (sh.getLastRow() === 0) sh.appendRow(HEAD);
     sh.setFrozenRows(1);
     sh.getRange('A:A').setNumberFormat('@');
   }
