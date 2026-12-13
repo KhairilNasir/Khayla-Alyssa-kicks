@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tendangan Khayla</title>
+<meta name="claude:search" content="Kaunter tendangan bayi untuk ibu mengandung, dengan gambar keluarga sebagai latar. Tekan mula, kemudian tekan setiap kali bayi bergerak sehingga 10 gerakan dalam tempoh 9 pagi hingga 6 petang. Rekod harian, laporan untuk doktor, dan mod pemantauan untuk ayah. Juga dikenali sebagai kick counter atau fetal movement tracker.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#f6e4df">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Khayla Kicks">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, tender: a family keepsake that also works as a medical log
+   IDEA a ring of ten beads around one big soft button, like counting on a tasbih
+   PICTURE the family photo as the hero, the bead ring and the 9am–6pm day band as the working picture
+   COLOUR blush ground from the photo, deep plum-brown ink, embroidery rose accent, olive leaf support
+   TYPE Fraunces 700 for the name + Nunito
+   LAYOUT laptop: photo band with name, then counter card left, today + history right; phone: photo, name, counter, status, history */
+:root{color-scheme:light dark;--bg:light-dark(#fbf3f1,#1c1416);--card:light-dark(#ffffff,#2a1f22);--ink:light-dark(#3a2328,#f7ebee);--mute:light-dark(#7d6268,#bfa7ad);--rose:light-dark(#d63f6e,#ff7aa0);--rosebg:light-dark(#fbe3ea,#43252f);--leaf:light-dark(#5f7a3a,#a9c77c);--line:light-dark(#efdfe1,#3e2e33);--warn:light-dark(#b42318,#ff8a80);--warnbg:light-dark(#fdecea,#4a2020);--okbg:light-dark(#eef4e4,#26321b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;margin:0;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:20}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.hero{position:relative;height:clamp(300px,50vh,500px);overflow:hidden;background:#f3dcd6}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 28%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--bg) 70%,transparent) 78%,var(--bg) 100%)}
+.hero .wrap{position:absolute;left:0;right:0;bottom:56px;z-index:2}
+.tag{display:inline-block;background:var(--card);color:var(--rose);font-weight:800;font-size:14px;padding:4px 12px;border-radius:14px;margin-bottom:8px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(40px,8vw,72px);line-height:1;letter-spacing:-.02em;margin:0;color:var(--ink);text-shadow:0 1px 18px var(--bg),0 0 2px var(--bg)}
+main{position:relative;z-index:3;margin-top:-36px;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,26px);box-shadow:0 1px 3px rgba(58,35,40,.08);border:1px solid var(--line)}
+.card+.card{margin-top:20px}
+h2{font-size:21px;font-weight:900;letter-spacing:-.01em;margin:0 0 12px}
+.ringwrap{position:relative;width:min(100%,380px);aspect-ratio:1;margin:0 auto}
+.ringwrap svg{position:absolute;inset:0;width:100%;height:100%}
+#tap{position:absolute;inset:21%;border-radius:50%;border:0;background:var(--rose);color:#fff;font:900 20px/1.1 Nunito,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:0 0 0 10px var(--rosebg)}
+#tap:active{transform:scale(.96)}
+#tap:focus-visible{outline:3px solid var(--ink);outline-offset:6px}
+#tap:disabled{cursor:default}
+#tap.done{background:var(--leaf)}
+#tap .n{font-size:clamp(56px,15vw,80px);line-height:.9}
+#tap small{font-weight:700;font-size:14px;opacity:.92}
+.pulse{animation:p .45s ease-out}
+@keyframes p{0%{box-shadow:0 0 0 10px var(--rosebg),0 0 0 10px color-mix(in srgb,var(--rose) 45%,transparent)}100%{box-shadow:0 0 0 10px var(--rosebg),0 0 0 40px transparent}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+button.s{min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer}
+button.s:hover{border-color:var(--ink)}
+button.s.main{background:var(--ink);color:var(--card);border-color:var(--ink)}
+button.s:disabled{opacity:.4;cursor:default}
+.seg{display:flex;background:var(--bg);border-radius:22px;padding:4px;gap:4px;margin-bottom:16px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:18px;background:transparent;color:var(--mute);font:800 15px Nunito,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat b{display:block;font-size:clamp(22px,4vw,28px);font-weight:900;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:14px}
+.day{margin:18px 0 4px}
+.daybar{position:relative;height:34px;border-radius:17px;background:var(--bg);overflow:hidden}
+.daybar .fill{position:absolute;inset:0 auto 0 0;background:var(--rosebg)}
+.daybar .k{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--rose)}
+.daybar .now{position:absolute;top:4px;bottom:4px;width:2px;background:var(--ink);border-radius:1px}
+.dayax{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}
+.status{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--bg);font-weight:700}
+.status.ok{background:var(--okbg);color:var(--leaf)}
+.status.warn{background:var(--warnbg);color:var(--warn)}
+.status a{color:inherit;font-weight:900}
+.log{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.log span{font-size:13px;background:var(--bg);border-radius:10px;padding:3px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+textarea,input[type=text],input[type=url]{width:100%;font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+textarea{min-height:64px;resize:vertical}
+label.l{display:block;font-weight:800;margin:14px 0 6px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-top:1px solid var(--line)}
+.hist details summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;cursor:pointer}
+.hist summary::-webkit-details-marker{display:none}
+.hist .d{font-weight:800}
+.hist .t{color:var(--mute);font-size:14px;grid-column:1}
+.hist .m{font-weight:900;white-space:nowrap;text-align:right;grid-row:1/3;grid-column:2;align-self:center;font-variant-numeric:tabular-nums}
+.hist .m small{display:block;font-weight:700;font-size:13px;color:var(--mute)}
+.hist .m.bad{color:var(--warn)}
+.hist .x{padding:0 0 12px;font-size:14px;color:var(--mute)}
+.empty{color:var(--mute);padding:12px 0;border-top:1px solid var(--line)}
+.chart{display:flex;align-items:flex-end;gap:4px;height:120px;margin:6px 0 4px;border-bottom:1px solid var(--line)}
+.chart i{flex:1;background:var(--rose);border-radius:4px 4px 0 0;min-height:3px;position:relative}
+.chart i.bad{background:var(--warn)}
+.chart i.none{background:var(--line)}
+.chax{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.note{border-left:4px solid var(--rose);padding:2px 0 2px 14px;font-size:15px;margin-top:16px}
+.sync{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-top:12px}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.sync.on i{background:var(--leaf)}.sync.err i{background:var(--warn)}
+.steps{margin:6px 0 0;padding-left:20px;font-size:15px}
+.steps li{margin:4px 0}
+.small{font-size:14px;color:var(--mute)}
+.ro #tap,.ro #ctl,.ro #noteBox{display:none}
+.watch{display:none;text-align:center;padding:10px 0 4px}
+.ro .watch{display:block}
+.watch .big{font-size:clamp(64px,18vw,96px);font-weight:900;line-height:1;color:var(--rose);font-variant-numeric:tabular-nums}
+.watch .big small{font-size:.35em;color:var(--mute)}
+.toast{position:fixed;max-width:calc(100% - 32px);text-align:center;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:20px;font-weight:800;z-index:30}
+</style>
+</head>
+<body>
+<header class="hero">
+  <img src="photo.jpg" alt="Mommy dan Daddy Khayla">
+  <div class="wrap">
+    <span class="tag">Tendangan baby</span>
+    <h1>Khayla Alyssa</h1>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <div class="grid">
+    <section>
+      <div class="card">
+        <div class="seg" role="group" aria-label="Siapa guna phone ini">
+          <button id="roleM" aria-pressed="true">Mommy (rekod)</button>
+          <button id="roleD" aria-pressed="false">Daddy (pantau)</button>
+        </div>
+        <div class="watch" id="watch"><div class="big" id="wCount">0<small>/10</small></div><div class="small" id="wSub">Menunggu Mommy mula kira</div></div>
+        <div class="ringwrap" id="ringBox">
+          <svg id="ring" viewBox="0 0 200 200" aria-hidden="true"></svg>
+          <button id="tap" aria-label="Rekod gerakan"><span class="n" id="count">0</span><span id="tapLbl">Mula kira</span><small id="tapSub">tekan untuk mula</small></button>
+        </div>
+        <div class="row" id="ctl">
+          <button class="s" id="undo" disabled>Batal tekan terakhir</button>
+          <button class="s" id="reset" disabled>Mula semula hari ini</button>
+        </div>
+        <div class="day">
+          <div class="daybar" id="daybar"></div>
+          <div class="dayax"><span>9 pagi</span><span>12 tgh</span><span>3 ptg</span><span>6 ptg</span></div>
+        </div>
+        <div class="status" id="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2 id="todayH">Hari ini</h2>
+        <div class="stats">
+          <div class="stat"><b id="sStart">–</b><span>mula kira</span></div>
+          <div class="stat"><b id="sLast">–</b><span>gerakan akhir</span></div>
+          <div class="stat"><b id="sEl">0m</b><span>masa berjalan</span></div>
+        </div>
+        <div class="log" id="log"></div>
+        <div id="noteBox"><label class="l" for="note">Nota untuk Dr (pilihan)</label><textarea id="note" placeholder="Contoh: gerakan lebih perlahan selepas makan tengah hari"></textarea></div>
+      </div>
+
+      <div class="card">
+        <h2>Rekod 14 hari</h2>
+        <div class="chart" id="chart" aria-label="Masa untuk capai 10 gerakan setiap hari"></div>
+        <div class="chax"><span id="chA"></span><span>tinggi = lebih lama capai 10</span><span id="chB"></span></div>
+        <ul class="hist" id="hist"></ul>
+        <div class="row" style="justify-content:flex-start">
+          <button class="s main" id="csv">Muat turun untuk Dr (CSV)</button>
+          <button class="s" id="copy">Salin ringkasan</button>
+          <button class="s" id="share" hidden>Kongsi</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Bila perlu call hospital</h2>
+        <p style="margin:0">Kalau sampai 6 petang belum cukup 10 gerakan, atau rasa Khayla bergerak kurang dari biasa, jangan tunggu esok. Terus hubungi doktor atau wad bersalin. Kecemasan: <b>999</b>.</p>
+      </div>
+
+      <div class="card">
+        <h2>Tetapan & backup</h2>
+        <p class="small" style="margin:0">Rekod sentiasa disimpan dalam phone ini. Sambung ke Google Sheet supaya ada backup dan Daddy boleh pantau dari phone dia.</p>
+        <label class="l" for="sheetUrl">Link Google Apps Script</label>
+        <input type="url" id="sheetUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+        <label class="l" for="code">Kod keluarga</label>
+        <input type="text" id="code" placeholder="Sama macam dalam Apps Script" autocomplete="off">
+        <div class="row" style="justify-content:flex-start"><button class="s main" id="saveCfg">Simpan & sambung</button><button class="s" id="syncNow">Sync sekarang</button></div>
+        <div class="sync" id="sync"><i></i><span id="syncTxt">Belum sambung ke Google Sheet</span></div>
+        <div class="note" id="install">
+          <b>Pasang di home screen</b>
+          <ol class="steps">
+            <li>iPhone: buka dalam Safari, tekan butang Share, pilih "Add to Home Screen".</li>
+            <li>Android: buka dalam Chrome, tekan ⋮, pilih "Add to Home screen" atau "Install app".</li>
+          </ol>
+          <button class="s" id="installBtn" hidden>Pasang sekarang</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+const KEY='khayla.kicks.v1',CFG='khayla.cfg.v1',GOAL=10,H0=9,H1=18;
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const hm=t=>{if(!t)return'–';const d=new Date(t);let h=d.getHours();const ap=h<12?'pg':h<19?'ptg':'mlm';h=h%12||12;return h+':'+pad(d.getMinutes())+' '+ap};
+const mins=ms=>{const m=Math.max(0,Math.round(ms/60000));return m<60?m+'m':Math.floor(m/60)+'j '+pad(m%60)+'m'};
+const dayLbl=k=>{const t=dkey(Date.now()),y=dkey(Date.now()-864e5);if(k===t)return'Hari ini';if(k===y)return'Semalam';const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c).toLocaleDateString('ms-MY',{weekday:'short',day:'numeric',month:'short'})};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const at=(k,h)=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c,h).getTime()};
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)};
+
+let days={},cfg={role:'M',url:'',code:''};
+try{days=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(CFG)||'{}'))}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(days))}catch(e){toast('Tak dapat simpan dalam phone')}};
+const saveCfg=()=>{try{localStorage.setItem(CFG,JSON.stringify(cfg))}catch(e){}};
+const today=()=>days[dkey(Date.now())];
+const tenth=d=>d&&d.kicks.length>=GOAL?d.kicks[GOAL-1]:null;
+
+const ring=$('ring');
+let bead='';
+for(let i=0;i<GOAL;i++){const a=-Math.PI/2+i*2*Math.PI/GOAL;bead+=`<circle data-i="${i}" cx="${(100+86*Math.cos(a)).toFixed(2)}" cy="${(100+86*Math.sin(a)).toFixed(2)}" r="8" stroke-width="2"/>`}
+ring.innerHTML=`<circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)" stroke-width="2"/>`+bead;
+
+function statusOf(d,now){
+  if(!d||!d.start){const h=new Date(now).getHours();return h<H0?['','Dr pesan kira dari 9 pagi hingga 6 petang. Tekan "Mula kira" bila dah sedia.']:h<H1?['','Belum mula kira hari ini. Tekan "Mula kira", kemudian tekan setiap kali Khayla bergerak.']:['warn','Hari ini tiada rekod. Kalau rasa Khayla kurang bergerak, hubungi doktor sekarang.']}
+  const n=d.kicks.length,t=tenth(d);
+  if(t)return['ok',`Alhamdulillah, 10 gerakan dalam ${mins(t-d.start)} (pukul ${hm(t)}). Jumpa esok!`];
+  const end=at(dkey(d.start),H1);
+  if(now>=end)return['warn',`Dah lepas 6 petang, baru ${n} gerakan. Sila hubungi doktor atau wad bersalin sekarang (kecemasan 999).`];
+  return['',`${n} gerakan setakat ini. Lagi ${GOAL-n} sebelum 6 petang (baki ${mins(end-now)}).`];
+}
+
+function render(){
+  const ro=cfg.role==='D';document.body.classList.toggle('ro',ro);
+  $('roleM').setAttribute('aria-pressed',!ro);$('roleD').setAttribute('aria-pressed',ro);
+  const now=Date.now(),d=today(),n=d?d.kicks.length:0,t=tenth(d);
+  $('count').textContent=n;
+  ring.querySelectorAll('[data-i]').forEach((b,i)=>{const on=i<n;b.setAttribute('fill',on?(t?'var(--leaf)':'var(--rose)'):'var(--card)');b.setAttribute('stroke',on?(t?'var(--leaf)':'var(--rose)'):'var(--line)');b.setAttribute('r',on?10:8)});
+  const tap=$('tap');tap.classList.toggle('done',!!t);tap.disabled=!!t;
+  $('tapLbl').textContent=!d||!d.start?'Mula kira':t?'Cukup 10':'Khayla gerak';
+  $('tapSub').textContent=!d||!d.start?'tekan untuk mula':t?'Alhamdulillah':(GOAL-n)+' lagi';
+  $('undo').disabled=!d||!n;$('reset').disabled=!d;
+  $('wCount').innerHTML=`${n}<small>/10</small>`;
+  $('wSub').textContent=!d||!d.start?'Menunggu Mommy mula kira':t?`Cukup 10 pukul ${hm(t)}`:`Gerakan terakhir ${n?hm(d.kicks[n-1]):'belum ada'}`;
+  $('sStart').textContent=d&&d.start?hm(d.start):'–';
+  $('sLast').textContent=n?hm(d.kicks[n-1]):'–';
+  $('sEl').textContent=d&&d.start?mins((t||now)-d.start):'0m';
+  $('log').innerHTML=n?d.kicks.map((k,i)=>`<span>${i+1} · ${hm(k)}</span>`).join(''):'';
+  const k0=at(dkey(now),H0),k1=at(dkey(now),H1),pos=x=>Math.max(0,Math.min(100,(x-k0)/(k1-k0)*100));
+  $('daybar').innerHTML=(d&&d.start?`<div class="fill" style="left:${pos(d.start)}%;width:${pos(t||Math.min(now,k1))-pos(d.start)}%"></div>`:'')+(n?d.kicks.map(x=>`<i class="k" style="left:${pos(x)}%"></i>`).join(''):'')+(now>k0&&now<k1?`<div class="now" style="left:${pos(now)}%"></div>`:'');
+  const[c,m]=statusOf(d,now);const s=$('status');s.className='status '+c;s.textContent=m;
+  if(document.activeElement!==$('note'))$('note').value=d&&d.note||'';
+  $('note').disabled=!d;
+  renderHist();
+}
+
+function renderHist(){
+  const keys=Object.keys(days).sort().reverse();
+  const tk=dkey(Date.now());
+  const past=keys.filter(k=>days[k].start);
+  $('hist').innerHTML=past.length?past.slice(0,30).map(k=>{const d=days[k],t=tenth(d),n=d.kicks.length,live=k===tk&&!t&&Date.now()<at(k,H1);
+    return`<li><details><summary><span class="d">${esc(dayLbl(k))}</span><span class="t">Mula ${hm(d.start)} · ${n} gerakan${t?' · ke-10 pukul '+hm(t):''}</span><span class="m${!t&&!live?' bad':''}">${t?mins(t-d.start):live?'Sedang kira':'Tak cukup 10'}<small>${t?'untuk 10 gerakan':''}</small></span></summary><div class="x">${n?d.kicks.map((x,i)=>(i+1)+': '+hm(x)).join(' · '):'Tiada gerakan direkod'}${d.note?'<br>Nota: '+esc(d.note):''}</div></details></li>`}).join(''):'<div class="empty">Belum ada rekod. Selepas kiraan pertama, setiap hari akan tersenarai di sini dengan masa setiap gerakan, sedia untuk ditunjuk pada Dr.</div>';
+  const arr=[];for(let i=13;i>=0;i--){const k=dkey(Date.now()-i*864e5);arr.push([k,days[k]])}
+  const vals=arr.map(([k,d])=>d&&tenth(d)?tenth(d)-d.start:null);
+  const mx=Math.max(3600e3,...vals.filter(v=>v!=null));
+  $('chart').innerHTML=arr.map(([k,d],i)=>{const v=vals[i];if(v!=null)return`<i style="height:${Math.max(4,v/mx*100)}%" title="${k}: ${mins(v)}"></i>`;if(d&&d.start&&k!==tk)return`<i class="bad" style="height:100%" title="${k}: tak cukup 10"></i>`;return`<i class="none" title="${k}"></i>`}).join('');
+  $('chA').textContent=dayLbl(arr[0][0]);$('chB').textContent='Hari ini';
+}
+
+function touch(d){d.updated=Date.now();saveLocal();render();push(d)}
+$('tap').addEventListener('click',()=>{
+  if(cfg.role==='D')return;
+  const now=Date.now(),k=dkey(now);
+  let d=days[k];
+  if(!d||!d.start){days[k]=d={date:k,start:now,kicks:[],note:d&&d.note||''};toast('Mula kira. Tekan setiap kali Khayla gerak.');touch(d);return}
+  if(tenth(d))return;
+  d.kicks.push(now);
+  const b=$('tap');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');
+  try{navigator.vibrate&&navigator.vibrate(d.kicks.length===GOAL?[60,60,120]:30)}catch(e){}
+  touch(d);
+});
+$('undo').addEventListener('click',()=>{const d=today();if(d&&d.kicks.length){d.kicks.pop();touch(d)}});
+let armed=0;
+$('reset').addEventListener('click',e=>{
+  if(!armed){armed=1;e.target.textContent='Tekan sekali lagi untuk padam hari ini';setTimeout(()=>{armed=0;e.target.textContent='Mula semula hari ini'},3000);return}
+  armed=0;e.target.textContent='Mula semula hari ini';const d=today();if(d){d.start=null;d.kicks=[];touch(d)}
+});
+let nt;
+$('note').addEventListener('input',e=>{const d=today();if(!d)return;d.note=e.target.value;clearTimeout(nt);nt=setTimeout(()=>touch(d),700)});
+$('roleM').addEventListener('click',()=>{cfg.role='M';saveCfg();render();pull()});
+$('roleD').addEventListener('click',()=>{cfg.role='D';saveCfg();render();pull();if(!cfg.url)toast('Sambung Google Sheet dulu untuk pantau')});
+
+/* ---------- Google Sheet sync ---------- */
+const syncSet=(c,m)=>{$('sync').className='sync '+c;$('syncTxt').textContent=m};
+$('sheetUrl').value=cfg.url;$('code').value=cfg.code;
+$('saveCfg').addEventListener('click',()=>{cfg.url=$('sheetUrl').value.trim();cfg.code=$('code').value.trim();saveCfg();if(cfg.url){pull(true);pushAll()}else syncSet('','Belum sambung ke Google Sheet')});
+$('syncNow').addEventListener('click',()=>{pushAll();pull(true)});
+let queue=new Set();
+try{(JSON.parse(localStorage.getItem('khayla.q')||'[]')).forEach(k=>queue.add(k))}catch(e){}
+const saveQ=()=>{try{localStorage.setItem('khayla.q',JSON.stringify([...queue]))}catch(e){}};
+async function send(d){
+  const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify({code:cfg.code,day:d})});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'gagal');
+}
+async function push(d){
+  if(!cfg.url||cfg.role==='D')return;
+  queue.add(d.date);saveQ();await flush();
+}
+async function flush(){
+  if(!cfg.url)return;
+  for(const k of [...queue]){if(!days[k]){queue.delete(k);continue}
+    try{await send(days[k]);queue.delete(k);saveQ();syncSet('on','Tersimpan di Google Sheet · '+hm(Date.now()))}
+    catch(e){syncSet('err',navigator.onLine?'Gagal sync, akan cuba lagi. Semak link dan kod.':'Tiada internet. Rekod selamat dalam phone, akan sync nanti.');return}}
+}
+function pushAll(){if(cfg.role==='D')return;Object.keys(days).forEach(k=>queue.add(k));saveQ();flush()}
+async function pull(loud){
+  if(!cfg.url)return;
+  try{
+    const r=await fetch(cfg.url+(cfg.url.includes('?')?'&':'?')+'code='+encodeURIComponent(cfg.code));
+    const j=await r.json();if(!j.ok)throw new Error(j.error||'gagal');
+    let changed=0;
+    (j.days||[]).forEach(rd=>{if(!rd||!rd.date)return;const l=days[rd.date];if(cfg.role==='D'||!l||(rd.updated||0)>(l.updated||0)){days[rd.date]=rd;changed=1}});
+    if(changed){saveLocal();render()}
+    syncSet('on',(cfg.role==='D'?'Data Mommy dikemas kini · ':'Tersambung · ')+hm(Date.now()));
+    if(loud)toast('Tersambung ke Google Sheet');
+  }catch(e){syncSet('err',navigator.onLine?'Tak dapat baca Google Sheet. Semak link dan kod keluarga.':'Tiada internet. Papar rekod terakhir dalam phone.')}
+}
+window.addEventListener('online',()=>{flush();pull()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();pull()}});
+setInterval(()=>{if(cfg.role==='D'&&!document.hidden)pull()},30000);
+if(cfg.url){syncSet('','Menyambung…');pull();flush()}
+
+/* ---------- report for doctor ---------- */
+function rows(){return Object.keys(days).sort().filter(k=>days[k].start).map(k=>{const d=days[k],t=tenth(d);return[k,hm(d.start),t?hm(t):'',t?Math.round((t-d.start)/60000):'',d.kicks.length,t?'Cukup 10':'Tak cukup 10',d.kicks.map(hm).join(' | '),d.note||'']})}
+const head=['Tarikh','Mula kira','Gerakan ke-10','Minit untuk 10','Jumlah gerakan','Status','Masa setiap gerakan','Nota'];
+$('csv').addEventListener('click',()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const csv='﻿'+[head,...rows()].map(r=>r.map(q).join(',')).join('\r\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Rekod-tendangan-Khayla-'+dkey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove();toast('Fail dimuat turun')}catch(e){toast('Tak dapat muat turun di sini')}
+});
+const summary=()=>'Rekod tendangan Khayla Alyssa (9 pagi - 6 petang, sasaran 10 gerakan)\n'+rows().slice(-14).map(r=>`${r[0]}: mula ${r[1]}, ${r[2]?'ke-10 pukul '+r[2]+' ('+r[3]+' min)':'tak cukup 10 ('+r[4]+' gerakan)'}${r[7]?' - '+r[7]:''}`).join('\n');
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary());toast('Disalin')}catch(e){toast('Tak dapat salin di sini')}});
+if(navigator.share){$('share').hidden=false;$('share').addEventListener('click',()=>navigator.share({title:'Rekod tendangan Khayla',text:summary()}).catch(()=>{}))}
+
+/* ---------- install ---------- */
+let bip;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('installBtn').hidden=false});
+$('installBtn').addEventListener('click',async()=>{if(!bip)return;bip.prompt();bip=null;$('installBtn').hidden=true});
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('install').hidden=true;
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+const tm=setInterval(()=>{if(!document.hidden)render()},15000);
+render();
+}
+</script>
+</body>
+</html>
