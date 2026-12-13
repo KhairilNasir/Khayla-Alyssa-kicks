@@ -1,5 +1,5 @@
 // Simpan app dalam phone supaya boleh buka walaupun tiada internet.
-const CACHE = 'khayla-v2';
+const CACHE = 'khayla-v3';
 const FILES = ['./', 'index.html', 'photo.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
