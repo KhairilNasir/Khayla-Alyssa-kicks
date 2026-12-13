@@ -121,6 +121,14 @@ label.l{display:block;font-weight:800;margin:14px 0 6px}
 </header>
 
 <main class="wrap" id="app">
+  <div class="card" id="setup" hidden style="margin-bottom:20px">
+    <h2>Selamat datang</h2>
+    <p class="small" style="margin:0">Sekali je. Pilih siapa guna phone ini dan masukkan kod keluarga.</p>
+    <div class="seg" style="margin-top:14px" role="group" aria-label="Pilih pengguna"><button id="suM" aria-pressed="true">Mommy (rekod)</button><button id="suD" aria-pressed="false">Daddy (pantau)</button></div>
+    <label class="l" for="suCode">Kod keluarga</label>
+    <input type="text" id="suCode" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="row" style="justify-content:flex-start"><button class="s main" id="suGo">Mula guna</button></div>
+  </div>
   <div class="grid">
     <section>
       <div class="card">
@@ -356,6 +364,10 @@ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('ins
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
 const tm=setInterval(()=>{if(!document.hidden)render()},15000);
+{let r='M';const u=()=>{$('suM').setAttribute('aria-pressed',r==='M');$('suD').setAttribute('aria-pressed',r==='D')};
+$('setup').hidden=!!cfg.code;
+$('suM').addEventListener('click',()=>{r='M';u()});$('suD').addEventListener('click',()=>{r='D';u()});
+$('suGo').addEventListener('click',()=>{const c=$('suCode').value.trim();if(!c){toast('Masukkan kod keluarga');return}cfg.code=c;cfg.role=r;if(!cfg.url&&SHEET_URL)cfg.url=SHEET_URL;saveCfg();$('code').value=c;$('sheetUrl').value=cfg.url;$('setup').hidden=true;render();pull(true);if(r==='M')pushAll()})}
 render();
 }
 </script>
