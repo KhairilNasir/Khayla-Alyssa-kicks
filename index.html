@@ -103,7 +103,11 @@ label.l{display:block;font-weight:800;margin:14px 0 6px}
 .steps{margin:6px 0 0;padding-left:20px;font-size:15px}
 .steps li{margin:4px 0}
 .small{font-size:14px;color:var(--mute)}
-.ro #tap,.ro #ctl,.ro #noteBox,.ro #delZone{display:none}
+.ro #tap,.ro #ctl,.ro #noteBox,.ro #delZone,.ro #confirmZone,.ro .linkbtn{display:none}
+#confirmZone{margin-top:14px;text-align:center}
+button.s.big{width:100%;min-height:56px;font-size:18px;border-radius:28px;background:var(--leaf);border-color:var(--leaf);color:#fff}
+.tagc{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:10px;margin-left:6px;vertical-align:2px}
+.tagc.y{background:var(--okbg);color:var(--leaf)}.tagc.n{background:var(--rosebg);color:var(--rose)}
 .donebox{display:flex;gap:12px;align-items:flex-start}
 .donebox .ic{flex:none;width:28px;height:28px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center;font-weight:900}
 .donebox b{display:block}
@@ -155,11 +159,16 @@ label.l{display:block;font-weight:800;margin:14px 0 6px}
         <div class="row" id="ctl">
           <button class="s" id="undo" disabled>Batal tekan terakhir</button>
         </div>
+        <div id="confirmZone" hidden>
+          <button class="s main big" id="confirmBtn">✓ Sahkan rekod hari ini</button>
+          <p class="small" id="confirmHint" style="margin:8px 0 0;text-align:center"></p>
+        </div>
         <div class="day">
           <div class="daybar" id="daybar"></div>
           <div class="dayax"><span>9 pagi</span><span>12 tgh</span><span>3 ptg</span><span>6 ptg</span></div>
         </div>
         <div class="status" id="status" aria-live="polite"></div>
+        <button class="linkbtn" id="unconfirm" hidden>Ada silap? Buka semula rekod hari ini</button>
         <div id="delZone" hidden>
           <button class="linkbtn" id="delAsk">Tersalah mula? Padam rekod hari ini</button>
           <div class="confirm" id="delBox" hidden>Padam semua gerakan hari ini (<span id="delN">0</span> gerakan)? Rekod hari lain tak terjejas.
@@ -256,8 +265,9 @@ ring.innerHTML=`<circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)
 function statusOf(d,now){
   if(!d||!d.start){const h=new Date(now).getHours();return h<H0?['','Dr pesan kira dari 9 pagi hingga 6 petang. Tekan "Mula kira" bila dah sedia.']:h<H1?['','Belum mula kira hari ini. Tekan "Mula kira", kemudian tekan setiap kali Khayla bergerak.']:['warn','Hari ini tiada rekod. Kalau rasa Khayla kurang bergerak, hubungi doktor sekarang.']}
   const n=d.kicks.length,t=tenth(d);
-  if(t)return['ok',`Alhamdulillah, 10 gerakan dalam ${mins(t-d.start)} (pukul ${hm(t)}).`,'Selesai untuk hari ini. Rekod dah disimpan. Esok selepas 12 tengah malam, butang akan buka semula sendiri. Tekan "Mula kira" pukul 9 pagi.'];
   const end=at(dkey(d.start),H1);
+  if(d.confirmed)return['ok',`Rekod hari ini disahkan pukul ${hm(d.confirmed)}.`,t?`10 gerakan dalam ${mins(t-d.start)} (ke-10 pukul ${hm(t)}). Pukul 12 tengah malam app reset sendiri untuk hari esok. Mula kira semula pukul 9 pagi.`:`Cuma ${n} gerakan. Pastikan dah hubungi doktor atau wad bersalin. App reset sendiri pukul 12 tengah malam.`];
+  if(t)return['ok',`Alhamdulillah, cukup 10 gerakan (${mins(t-d.start)}).`,'Semak masa setiap gerakan. Kalau ada yang tertekan, tekan "Batal tekan terakhir". Bila yakin, tekan "Sahkan rekod hari ini".'];
   if(now>=end)return['warn',`Dah lepas 6 petang, baru ${n} gerakan. Sila hubungi doktor atau wad bersalin sekarang (kecemasan 999).`];
   return['',`${n} gerakan setakat ini. Lagi ${GOAL-n} sebelum 6 petang (baki ${mins(end-now)}).`];
 }
@@ -268,13 +278,18 @@ function render(){
   const now=Date.now(),d=today(),n=d?d.kicks.length:0,t=tenth(d);
   $('count').textContent=n;
   ring.querySelectorAll('[data-i]').forEach((b,i)=>{const on=i<n;b.setAttribute('fill',on?(t?'var(--leaf)':'var(--rose)'):'var(--card)');b.setAttribute('stroke',on?(t?'var(--leaf)':'var(--rose)'):'var(--line)');b.setAttribute('r',on?10:8)});
-  const tap=$('tap');tap.classList.toggle('done',!!t);tap.disabled=!!t;
-  $('tapLbl').textContent=!d||!d.start?'Mula kira':t?'Cukup 10':'Khayla gerak';
-  $('tapSub').textContent=!d||!d.start?'tekan untuk mula':t?'Alhamdulillah':(GOAL-n)+' lagi';
-  $('undo').disabled=!d||!n;$('undo').hidden=!!t;
-  $('delZone').hidden=!(d&&d.start);$('delN').textContent=n;
+  const cf=!!(d&&d.confirmed),late=now>=at(dkey(now),H1);
+  const tap=$('tap');tap.classList.toggle('done',!!t||cf);tap.disabled=!!t||cf;
+  $('tapLbl').textContent=!d||!d.start?'Mula kira':cf?'Disahkan':t?'Cukup 10':'Khayla gerak';
+  $('tapSub').textContent=!d||!d.start?'tekan untuk mula':cf?'jumpa esok':t?'sila semak & sahkan':(GOAL-n)+' lagi';
+  $('undo').disabled=!d||!n;$('undo').hidden=cf;
+  $('confirmZone').hidden=cf||!n||!(t||late);
+  $('confirmBtn').textContent=t?'✓ Sahkan rekod hari ini':`✓ Sahkan dengan ${n} gerakan`;
+  $('confirmHint').textContent=t?'Belum disahkan. Sila sahkan sebelum 12 tengah malam.':'Dah lepas 6 petang. Sahkan rekod, dan hubungi doktor.';
+  $('delZone').hidden=!(d&&d.start)||cf;$('delN').textContent=n;
+  $('unconfirm').hidden=!cf;
   $('wCount').innerHTML=`${n}<small>/10</small>`;
-  $('wSub').textContent=!d||!d.start?'Menunggu Mommy mula kira':t?`Cukup 10 pukul ${hm(t)}`:`Gerakan terakhir ${n?hm(d.kicks[n-1]):'belum ada'}`;
+  $('wSub').textContent=!d||!d.start?'Menunggu Mommy mula kira':cf?`Disahkan Mommy pukul ${hm(d.confirmed)}`:t?`Cukup 10 pukul ${hm(t)} · belum disahkan`:`Gerakan terakhir ${n?hm(d.kicks[n-1]):'belum ada'}`;
   $('sStart').textContent=d&&d.start?hm(d.start):'–';
   $('sLast').textContent=n?hm(d.kicks[n-1]):'–';
   $('sEl').textContent=d&&d.start?mins((t||now)-d.start):'0m';
@@ -293,7 +308,7 @@ function renderHist(){
   const tk=dkey(Date.now());
   const past=keys.filter(k=>days[k].start);
   $('hist').innerHTML=past.length?past.slice(0,30).map(k=>{const d=days[k],t=tenth(d),n=d.kicks.length,live=k===tk&&!t&&Date.now()<at(k,H1);
-    return`<li><details><summary><span class="d">${esc(dayLbl(k))}</span><span class="t">Mula ${hm(d.start)} · ${n} gerakan${t?' · ke-10 pukul '+hm(t):''}</span><span class="m${!t&&!live?' bad':''}">${t?mins(t-d.start):live?'Sedang kira':'Tak cukup 10'}<small>${t?'untuk 10 gerakan':''}</small></span></summary><div class="x">${n?d.kicks.map((x,i)=>(i+1)+': '+hm(x)).join(' · '):'Tiada gerakan direkod'}${d.note?'<br>Nota: '+esc(d.note):''}</div></details></li>`}).join(''):'<div class="empty">Belum ada rekod. Selepas kiraan pertama, setiap hari akan tersenarai di sini dengan masa setiap gerakan, sedia untuk ditunjuk pada Dr.</div>';
+    return`<li><details><summary><span class="d">${esc(dayLbl(k))}${d.confirmed?'<span class="tagc y">Disahkan</span>':live?'':'<span class="tagc n">Belum disahkan</span>'}</span><span class="t">Mula ${hm(d.start)} · ${n} gerakan${t?' · ke-10 pukul '+hm(t):''}</span><span class="m${!t&&!live?' bad':''}">${t?mins(t-d.start):live?'Sedang kira':'Tak cukup 10'}<small>${t?'untuk 10 gerakan':''}</small></span></summary><div class="x">${n?d.kicks.map((x,i)=>(i+1)+': '+hm(x)).join(' · '):'Tiada gerakan direkod'}${d.note?'<br>Nota: '+esc(d.note):''}</div></details></li>`}).join(''):'<div class="empty">Belum ada rekod. Selepas kiraan pertama, setiap hari akan tersenarai di sini dengan masa setiap gerakan, sedia untuk ditunjuk pada Dr.</div>';
   const arr=[];for(let i=13;i>=0;i--){const k=dkey(Date.now()-i*864e5);arr.push([k,days[k]])}
   const vals=arr.map(([k,d])=>d&&tenth(d)?tenth(d)-d.start:null);
   const mx=Math.max(3600e3,...vals.filter(v=>v!=null));
@@ -314,6 +329,8 @@ $('tap').addEventListener('click',()=>{
   touch(d);
 });
 $('undo').addEventListener('click',()=>{const d=today();if(d&&d.kicks.length){d.kicks.pop();touch(d)}});
+$('confirmBtn').addEventListener('click',()=>{const d=today();if(!d||!d.kicks.length)return;d.confirmed=Date.now();touch(d);toast('Rekod hari ini disahkan ✓');try{navigator.vibrate&&navigator.vibrate([60,60,120])}catch(e){}});
+$('unconfirm').addEventListener('click',()=>{const d=today();if(!d)return;delete d.confirmed;touch(d);toast('Rekod dibuka semula untuk disemak')});
 $('delAsk').addEventListener('click',()=>{$('delBox').hidden=false;$('delAsk').hidden=true});
 $('delNo').addEventListener('click',()=>{$('delBox').hidden=true;$('delAsk').hidden=false});
 $('delYes').addEventListener('click',()=>{
@@ -384,7 +401,7 @@ setInterval(()=>{if(cfg.role==='D'&&!document.hidden)pull()},30000);
 if(cfg.url){syncSet('','Menyambung…');pull();flush()}
 
 /* ---------- report for doctor ---------- */
-function rows(){return Object.keys(days).sort().filter(k=>days[k].start).map(k=>{const d=days[k],t=tenth(d);return[k,hm(d.start),t?hm(t):'',t?Math.round((t-d.start)/60000):'',d.kicks.length,t?'Cukup 10':'Tak cukup 10',d.kicks.map(hm).join(' | '),d.note||'']})}
+function rows(){return Object.keys(days).sort().filter(k=>days[k].start).map(k=>{const d=days[k],t=tenth(d);return[k,hm(d.start),t?hm(t):'',t?Math.round((t-d.start)/60000):'',d.kicks.length,(t?'Cukup 10':'Tak cukup 10')+(d.confirmed?' · disahkan':' · belum disahkan'),d.kicks.map(hm).join(' | '),d.note||'']})}
 const head=['Tarikh','Mula kira','Gerakan ke-10','Minit untuk 10','Jumlah gerakan','Status','Masa setiap gerakan','Nota'];
 $('csv').addEventListener('click',()=>{
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';

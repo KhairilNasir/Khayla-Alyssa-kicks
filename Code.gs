@@ -56,7 +56,7 @@ function doPost(e) {
       hm_(tenth),
       tenth && d.start ? Math.round((tenth - d.start) / 60000) : '',
       kicks.length,
-      !d.start ? 'Belum mula' : tenth ? 'Cukup 10' : 'Belum cukup 10',
+      (!d.start ? 'Belum mula' : tenth ? 'Cukup 10' : 'Belum cukup 10') + (d.confirmed ? ' · disahkan ' + hm_(d.confirmed) : ''),
       kicks.map(hm_).join(' | '),
       d.note || '',
       new Date(d.updated || Date.now()),
