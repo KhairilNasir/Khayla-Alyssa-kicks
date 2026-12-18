@@ -417,27 +417,24 @@ async function deliver(blob,name){
 }
 async function buildXlsx(rs){
   const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Carta Pergerakan Bayi',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}});
-  const P='FFA8467A',L='FFEBDCEA',W='FFFFFFFF',last=GOAL+3;
-  ws.columns=[{width:12},{width:10},...Array.from({length:GOAL},()=>({width:9})),{width:12}];
+  const P='FFA8467A',L='FFEBDCEA',W='FFFFFFFF',last=GOAL+4,endC=GOAL+3;
+  ws.columns=[{width:11},{width:9},...Array.from({length:GOAL},()=>({width:8.5})),{width:11},{width:30}];
   const line=(r,txt,opt)=>{ws.mergeCells(r,1,r,last);const c=ws.getCell(r,1);c.value=txt;Object.assign(c,opt||{})};
   line(1,'Carta Pergerakan Bayi',{font:{bold:true,size:16,color:{argb:'FF3A2328'}},alignment:{horizontal:'center'}});ws.getRow(1).height=26;
   line(2,'Khayla Alyssa',{font:{size:12,color:{argb:P}},alignment:{horizontal:'center'}});
   const notes=['1. Mula rasa dan kira pergerakan bayi bermula 28 minggu.','2. Dalam tempoh 12 jam dari masa mula, sekurang-kurangnya 10 kali pergerakan perlu direkodkan.','3. Sekiranya tidak merasa 10 kali pergerakan dalam masa 12 jam, sila ke hospital dengan segera.'];
   notes.forEach((n,i)=>line(4+i,n,{font:{size:11,bold:i===2},fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FFE7D4E6'}},alignment:{wrapText:true,vertical:'middle'}}));
   const h1=8,h2=9,bd={top:{style:'thin',color:{argb:W}},left:{style:'thin',color:{argb:W}},bottom:{style:'thin',color:{argb:W}},right:{style:'thin',color:{argb:W}}};
-  ws.mergeCells(h1,1,h2,1);ws.mergeCells(h1,2,h2,2);ws.mergeCells(h1,3,h1,GOAL+2);ws.mergeCells(h1,last,h2,last);
-  ws.getCell(h1,1).value='Tarikh';ws.getCell(h1,2).value='Masa Mula';ws.getCell(h1,3).value='Pergerakan Bayi';ws.getCell(h1,last).value='Masa Tamat';
+  ws.mergeCells(h1,1,h2,1);ws.mergeCells(h1,2,h2,2);ws.mergeCells(h1,3,h1,GOAL+2);ws.mergeCells(h1,endC,h2,endC);ws.mergeCells(h1,last,h2,last);
+  ws.getCell(h1,1).value='Tarikh';ws.getCell(h1,2).value='Masa Mula';ws.getCell(h1,3).value='Pergerakan Bayi';ws.getCell(h1,endC).value='Masa Tamat';ws.getCell(h1,last).value='Catatan';
   for(let i=0;i<GOAL;i++)ws.getCell(h2,3+i).value=i+1;
   [h1,h2].forEach(r=>{for(let c=1;c<=last;c++){const x=ws.getCell(r,c);x.fill={type:'pattern',pattern:'solid',fgColor:{argb:P}};x.font={bold:true,color:{argb:W}};x.alignment={horizontal:'center',vertical:'middle',wrapText:true};x.border=bd}});
   ws.getRow(h1).height=20;ws.getRow(h2).height=18;
   const n=Math.max(rs.length,20);
-  for(let i=0;i<n;i++){const r=h2+1+i,d=rs[i],vals=d?[d.date,d.start,...d.kicks,d.end]:Array(last).fill('');
-    vals.forEach((v,j)=>{const x=ws.getCell(r,j+1);x.value=v;x.fill={type:'pattern',pattern:'solid',fgColor:{argb:L}};x.border=bd;x.alignment={horizontal:'center',vertical:'middle'};x.font={size:10,color:{argb:d&&!d.ok&&j===last-1?'FFB42318':'FF3A2328'},bold:!!(d&&j===last-1)}});
-    if(d&&d.note)ws.getCell(r,1).note='Nota: '+d.note;
-    ws.getRow(r).height=20}
-  const withNotes=rs.filter(d=>d.note);
-  if(withNotes.length){let r=h2+n+2;line(r++,'Nota',{font:{bold:true,color:{argb:P}}});withNotes.forEach(d=>line(r++,d.date+': '+d.note,{alignment:{wrapText:true}}))}
-  ws.pageSetup.printTitlesRow=h1+':'+h2;
+  for(let i=0;i<n;i++){const r=h2+1+i,d=rs[i],vals=d?[d.date,d.start,...d.kicks,d.end,d.note]:Array(last).fill('');
+    vals.forEach((v,j)=>{const x=ws.getCell(r,j+1);x.value=v;x.fill={type:'pattern',pattern:'solid',fgColor:{argb:L}};x.border=bd;x.alignment=j===last-1?{horizontal:'left',vertical:'middle',wrapText:true}:{horizontal:'center',vertical:'middle'};x.font={size:10,color:{argb:d&&!d.ok&&j===endC-1?'FFB42318':'FF3A2328'},bold:!!(d&&j===endC-1)}});
+    ws.getRow(r).height=Math.max(20,Math.ceil(((d&&d.note)||'').length/38)*14+6)}
+  ws.pageSetup.printTitlesRow=h1+':'+h2;ws.pageSetup.orientation='landscape';ws.pageSetup.horizontalCentered=true;
   return new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 $('csv').addEventListener('click',async()=>{
@@ -447,7 +444,7 @@ $('csv').addEventListener('click',async()=>{
   try{await loadX();await deliver(await buildXlsx(rs),'Carta-Pergerakan-Bayi-Khayla-'+stamp+'.xlsx')}
   catch(e){/* tiada internet: CSV dengan lajur yang sama */
     const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-    const csv='\ufeff'+[['Tarikh','Masa Mula',...Array.from({length:GOAL},(_,i)=>String(i+1)),'Masa Tamat','Nota'],...rs.map(d=>[d.date,d.start,...d.kicks,d.end,d.note])].map(r=>r.map(q).join(',')).join('\r\n');
+    const csv='\ufeff'+[['Tarikh','Masa Mula',...Array.from({length:GOAL},(_,i)=>String(i+1)),'Masa Tamat','Catatan'],...rs.map(d=>[d.date,d.start,...d.kicks,d.end,d.note])].map(r=>r.map(q).join(',')).join('\r\n');
     try{await deliver(new Blob([csv],{type:'text/csv'}),'Carta-Pergerakan-Bayi-Khayla-'+stamp+'.csv');toast('Tiada internet: fail CSV disediakan')}catch(x){toast('Tak dapat muat turun di sini')}}
   finally{b.disabled=false;b.textContent='Carta untuk Dr (Excel)'}
 });
