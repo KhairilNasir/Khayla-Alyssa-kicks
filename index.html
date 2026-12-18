@@ -198,7 +198,7 @@ button.s.big{width:100%;min-height:56px;font-size:18px;border-radius:28px;backgr
         <div class="chax"><span id="chA"></span><span>tinggi = lebih lama capai 10</span><span id="chB"></span></div>
         <ul class="hist" id="hist"></ul>
         <div class="row" style="justify-content:flex-start">
-          <button class="s main" id="csv">Carta untuk Dr (Excel)</button>
+          <button class="s main" id="csv">Carta untuk Dr (PDF)</button>
           <button class="s" id="copy">Salin ringkasan</button>
           <button class="s" id="share" hidden>Kongsi</button>
         </div>
@@ -437,7 +437,11 @@ async function buildXlsx(rs){
   ws.pageSetup.printTitlesRow=h1+':'+h2;ws.pageSetup.orientation='landscape';ws.pageSetup.horizontalCentered=true;
   return new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
-$('csv').addEventListener('click',async()=>{
+/* Carta dari Google Sheet (tab "Carta Pergerakan Bayi"): PDF sedia untuk print */
+const SHEET_ID='1k4EA5iABQf8wdD6sQbZEGU3eU5gQa5fsyMg2aQpKx_8',CHART_GID=1001;
+const chartPdf=()=>`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=pdf&gid=${CHART_GID}&portrait=false&fitw=true&size=A4&gridlines=false&printtitle=false&sheetnames=false&pagenum=UNDEFINED&horizontal_alignment=CENTER&top_margin=0.4&bottom_margin=0.4&left_margin=0.4&right_margin=0.4`;
+$('csv').addEventListener('click',async e=>{
+  if(SHEET_ID&&navigator.onLine){const a=document.createElement('a');a.href=chartPdf();a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();toast('Membuka carta dari Google Sheet…');return}
   const rs=chartRows(),stamp=dkey(Date.now());
   if(!rs.length){toast('Belum ada rekod untuk dimuat turun');return}
   const b=$('csv');b.disabled=true;b.textContent='Menyediakan carta…';
@@ -446,7 +450,7 @@ $('csv').addEventListener('click',async()=>{
     const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
     const csv='\ufeff'+[['Tarikh','Masa Mula',...Array.from({length:GOAL},(_,i)=>String(i+1)),'Masa Tamat','Catatan'],...rs.map(d=>[d.date,d.start,...d.kicks,d.end,d.note])].map(r=>r.map(q).join(',')).join('\r\n');
     try{await deliver(new Blob([csv],{type:'text/csv'}),'Carta-Pergerakan-Bayi-Khayla-'+stamp+'.csv');toast('Tiada internet: fail CSV disediakan')}catch(x){toast('Tak dapat muat turun di sini')}}
-  finally{b.disabled=false;b.textContent='Carta untuk Dr (Excel)'}
+  finally{b.disabled=false;b.textContent='Carta untuk Dr (PDF)'}
 });
 const summary=()=>'Rekod tendangan Khayla Alyssa (10 gerakan dalam tempoh 12 jam)\n'+rows().slice(-14).map(r=>`${r[0]}: mula ${r[1]}, ${r[2]?'ke-10 pukul '+r[2]+' ('+r[3]+' min)':'tak cukup 10 ('+r[4]+' gerakan)'}${r[7]?' - '+r[7]:''}`).join('\n');
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary());toast('Disalin')}catch(e){toast('Tak dapat salin di sini')}});
